@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """Find the storage volumes that matter and work out which card each one is on."""
 
 from __future__ import annotations

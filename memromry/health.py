@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """Checks that only report what the files themselves prove. Nothing is ever changed.
 
 Each header check reads a few bytes and compares the size a format records about

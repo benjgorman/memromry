@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """ROM's suggestions: plain rules that point at space worth getting back, and say why.
 
 Every rule needs evidence. A game with no rating or no play history is never called bad or

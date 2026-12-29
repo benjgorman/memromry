@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """Read a user-data folder into a tree. This module never writes and never follows links."""
 
 from __future__ import annotations

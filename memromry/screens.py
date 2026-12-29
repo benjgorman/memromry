@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """The screens. Each one draws itself and answers button presses; none of them read the card."""
 
 from __future__ import annotations
@@ -5,7 +7,7 @@ from __future__ import annotations
 import os
 from typing import TYPE_CHECKING, Any
 
-from . import __version__, memories, pad, rom
+from . import HOME_PAGE, __author__, __version__, memories, pad, rom
 from .games import DISC_TYPES, MISSING, PARTIAL, TOP_LEVEL_ONLY
 from .health import COMPRESS, EMPTY, Issue
 from .library import Entry, File, Folder, extension
@@ -903,12 +905,16 @@ class Options(ListScreen):
             prefs.chatty = not prefs.chatty
         elif row == "about":
             app.push(Details("About memROMry", [
-                ("memROMry: more room for ROMs.", MINT), (f"Version {__version__}", TEXT), ("", DIM),
+                ("memROMry: more room for ROMs.", MINT), (f"Version {__version__}, by {__author__}", TEXT),
+                (HOME_PAGE.removeprefix("https://"), TEXT), ("", DIM),
                 ("ROM looks after your memories. He reads everything, changes nothing, and never "
                  "goes online.", TEXT), ("", DIM),
                 ("The one thing memROMry saves is a small settings file, for the choices you make "
                  "here and the games you protect or dismiss.", TEXT), ("", DIM),
-                (app.platform.settings or "On this computer, choices are not saved.", DIM)]))
+                (app.platform.settings or "On this computer, choices are not saved.", DIM), ("", DIM),
+                ("Copyright 2026 Benjamin Gorman and memROMry contributors. This is free software "
+                 "with no warranty. You may share it and change it under the GNU General Public "
+                 "License, version 3. If you do, keep this credit and share your source code.", DIM)]))
             return
         else:
             app.push(Kept(row, app))

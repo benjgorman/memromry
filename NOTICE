@@ -1,0 +1,25 @@
+memROMry
+Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+https://github.com/benjgorman/memromry
+
+memROMry is free software. You can share it and change it under the terms of version 3 of the
+GNU General Public License, published by the Free Software Foundation. It comes WITHOUT ANY
+WARRANTY, without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+The full licence is in the LICENSE file beside this one, and at https://www.gnu.org/licenses/.
+
+This covers the code and the artwork, including ROM. The fonts in memromry/fonts are not part of
+it: they have their own licence, in the same folder.
+
+
+ADDITIONAL TERM, under section 7(b) of the licence
+
+If you share memROMry, or anything based on it, you must keep this notice and the author credit
+below. Keep them in the source, and in the legal notices the program shows its users (in memROMry,
+that is "About memROMry" in Options):
+
+    memROMry by Benjamin Gorman, https://github.com/benjgorman/memromry
+
+
+A REQUEST, not a condition
+
+If you share a changed version, please tag @benjgorman on GitHub. It would be lovely to see it.

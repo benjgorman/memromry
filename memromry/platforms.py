@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """Everything that is specific to one firmware lives here.
 
 To support another firmware, add a Platform and teach detect() to recognise it.

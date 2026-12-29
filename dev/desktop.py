@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """Run memROMry on a computer, with a pretend card or a real folder.
 
     python dev/desktop.py                      a full card in slot 2

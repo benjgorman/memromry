@@ -127,5 +127,14 @@ explains why memROMry does not look up ratings online.
 
 ## Licence
 
-[MIT](LICENSE). The bundled DejaVu fonts have [their own free licence](memromry/fonts/LICENSE_DEJAVU.txt).
+memROMry is free software under the [GNU General Public License, version 3](LICENSE). That covers the
+code and the artwork, including ROM.
+
+- **Share changes openly.** If you share a changed version, share its source code under the same licence.
+- **Keep the credit.** Leave "memROMry by Benjamin Gorman" and the link to this page in the source and
+  on the About screen. The [NOTICE](NOTICE) has the exact terms.
+- **Say hello.** Please tag [@benjgorman](https://github.com/benjgorman) when you share your version.
+  It isn't a condition, but it would be lovely to see it.
+
+The bundled DejaVu fonts have [their own free licence](memromry/fonts/LICENSE_DEJAVU.txt).
 memROMry is not affiliated with KNULLI or Anbernic, and includes no games or BIOS files.

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """The few things memROMry remembers: options, protected games and dismissed suggestions.
 
 This is the only module allowed to write, and it writes one small file of its own, only when

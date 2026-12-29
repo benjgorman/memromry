@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """Draw every screen without a window and save it as a PNG.
 
     python dev/screenshots.py [folder]         default: docs/screenshots

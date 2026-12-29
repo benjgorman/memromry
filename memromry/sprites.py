@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """Loads the pixel art and works out which picture of ROM to show. Always scaled in whole steps."""
 
 from __future__ import annotations

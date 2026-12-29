@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """Find the game behind a launch script.
 
 Native ports are listed by a small .sh file, while the game itself sits in another folder:

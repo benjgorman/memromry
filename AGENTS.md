@@ -54,6 +54,11 @@ other dependencies. Reliability, simplicity and usability come before features.
 - Every text colour pairing needs 7:1 contrast, and colour is never the only cue.
 - After changing a screen, run `dev/screenshots.py` and look at the result.
 
+## Licence
+
+GPL-3.0-only, plus the credit in `NOTICE`. New source files start with the same two lines as the
+others. Do not bring in code or artwork that the GPL does not allow.
+
 ## Adding a firmware
 
 Add a `Platform` to `platforms.py` and recognise it in `detect()`. Batocera shares KNULLI's folder

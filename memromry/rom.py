@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """ROM, the resident memory administrator: how he feels and what he says about it.
 
 He speaks once when a screen opens and then keeps quiet. Lines are drawn from a shuffled pool,

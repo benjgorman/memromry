@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """Build the zip for a GitHub release:  python dev/package.py"""
 
 import sys
@@ -14,6 +16,7 @@ from memromry import __version__
 CONTENTS = {
     "roms/tools/memROMry.sh": ROOT / "memROMry.sh",
     "roms/tools/memROMry/LICENSE.txt": ROOT / "LICENSE",
+    "roms/tools/memROMry/NOTICE.txt": ROOT / "NOTICE",
     **{f"roms/tools/memROMry/{path.relative_to(ROOT).as_posix()}": path
        for path in sorted((ROOT / "memromry").rglob("*"))
        if path.suffix in (".py", ".ttf", ".txt", ".png", ".json")},

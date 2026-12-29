@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """memROMry's own pixel lettering: thick stems, capitals 7 pixels tall, room below for tails."""
 
 import pygame

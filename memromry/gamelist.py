@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """What the frontend has recorded about each game: ratings, favourites and play history.
 
 EmulationStation leaves out anything that still has its default value, so a game without a

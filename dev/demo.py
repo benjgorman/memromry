@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """Builds a pretend KNULLI card so the interface can be tried without a handheld.
 
 Big files are sparse: they report a realistic length but take almost no real space.

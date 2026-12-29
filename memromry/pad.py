@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """Translate controllers and keyboards into a handful of actions.
 
 Buttons are looked up in the frontend's es_input.cfg, which names them by the label

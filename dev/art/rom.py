@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Benjamin Gorman and memROMry contributors
+# SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """ROM himself, drawn from parts so that he is the same character in every pose.
 
 Everything is placed by hand on a 44 x 40 grid. Each part is outlined on its own and stacked,

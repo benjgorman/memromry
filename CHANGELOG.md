@@ -10,6 +10,8 @@
   ratings, favourites and play history KNULLI has already recorded.
 - Protect a game, or dismiss a suggestion, and memROMry remembers. This adds one small settings
   file, the only thing it ever writes.
+- Now under the GNU General Public License, version 3, instead of MIT. Changed versions must share
+  their source and keep the author credit.
 - Options for reduced motion and for turning ROM's comments off.
 
 ## 1.0.0-rc.1 (29 December 2026)
