@@ -119,6 +119,11 @@ Confirmed again for 1.0.0-rc.2, off screen, on the same card:
 - [x] Reads ratings for 61 games, play dates for 28 and saves for 18, out of 69 games.
 - [x] Drawing a screen takes 7 to 21 ms, and a frame of ROM's animation up to 1.4 ms. Peak memory 48 MB.
 
+Confirmed on the handheld's own screen, installing the public 1.0.0-rc.3 download from scratch:
+
+- [x] memROMry is listed after **Update gamelists**, opens with A and closes with B.
+- [x] ROM's box art appears after the first time it is opened, and stays after the menu reloads.
+
 Confirmed by hand on the same device:
 
 - [x] memROMry opens from Tools.

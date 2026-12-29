@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 (29 December 2026)
+
+First full release. The same as 1.0.0-rc.3, which was tested as a fresh install on an RG35XX H.
+
 ## 1.0.0-rc.3 (29 December 2026)
 
 - ROM now appears in the handheld's Tools menu, with box art, a screenshot and a logo. They show up
