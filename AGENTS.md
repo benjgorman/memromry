@@ -8,6 +8,8 @@ other dependencies. Reliability, simplicity and usability come before features.
     python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
     .venv/bin/python -m pytest -q            # about five seconds
     .venv/bin/python dev/desktop.py          # interface with a pretend card
+                                             # --scenario single, full, empty, blank or missing
+                                             # --root /path/to/card reads a real one
     .venv/bin/python dev/screenshots.py      # redraw docs/screenshots
     .venv/bin/python dev/art/build.py        # redraw ROM, the icons and the lettering
     .venv/bin/python dev/package.py          # build the release zip
