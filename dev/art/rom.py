@@ -38,12 +38,13 @@ def sheet() -> pygame.Surface:
 
 
 def outlined(part: pygame.Surface, colour=OUTLINE) -> pygame.Surface:
-    done = sheet()
+    wide, tall = part.get_size()
+    done = pygame.Surface((wide, tall), pygame.SRCALPHA)
     solid = pygame.mask.from_surface(part, 1)
-    for x in range(W):
-        for y in range(H):
+    for x in range(wide):
+        for y in range(tall):
             if not solid.get_at((x, y)) and any(
-                    0 <= a < W and 0 <= b < H and solid.get_at((a, b))
+                    0 <= a < wide and 0 <= b < tall and solid.get_at((a, b))
                     for a, b in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))):
                 done.set_at((x, y), colour)
     done.blit(part, (0, 0))

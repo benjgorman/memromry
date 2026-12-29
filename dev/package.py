@@ -15,6 +15,10 @@ from memromry import __version__
 # There must be only one .sh file: every one of them becomes a menu entry.
 CONTENTS = {
     "roms/tools/memROMry.sh": ROOT / "memROMry.sh",
+    # For the menu: box art, a screenshot and a logo, because themes differ in which they show.
+    "roms/tools/images/memROMry-thumb.png": ROOT / "images/memROMry-thumb.png",
+    "roms/tools/images/memROMry-image.png": ROOT / "docs/screenshots/overview.png",
+    "roms/tools/images/memROMry-marquee.png": ROOT / "images/memROMry-marquee.png",
     "roms/tools/memROMry/LICENSE.txt": ROOT / "LICENSE",
     "roms/tools/memROMry/NOTICE.txt": ROOT / "NOTICE",
     **{f"roms/tools/memROMry/{path.relative_to(ROOT).as_posix()}": path

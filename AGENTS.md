@@ -35,6 +35,7 @@ other dependencies. Reliability, simplicity and usability come before features.
 | `memromry/ui.py` | Fonts, colours and drawing |
 | `memromry/screens.py` | Each screen |
 | `memromry/app.py` | Main loop and navigation |
+| `images/` | Box art and logo for the menu, also built by `dev/art/build.py` |
 | `memromry/art/` | Built by `dev/art/build.py`. Change the drawings there, never the PNGs |
 | `dev/` | Desktop mode, synthetic card, screenshots, packaging. Never shipped |
 
@@ -42,9 +43,10 @@ other dependencies. Reliability, simplicity and usability come before features.
 
 ## Rules
 
-- **Never change the library.** The one file memROMry writes is its own settings file, from
-  `prefs.py`, and only when the user changes something. No caches, logs or compiled files. A test
-  enforces it.
+- **Never change the library.** memROMry writes one file, its own settings, from `prefs.py`, and only
+  when the user changes something. No caches, logs or compiled files. A test enforces it.
+- **Leave the menu alone**, except that `memROMry.sh` may ask it, at 127.0.0.1 only, to show our
+  pictures beside our own entry.
 - **Never follow symbolic links.** Never use the network.
 - **Count every byte once.** Each file has one category and belongs to one list entry.
 - **Report only what files prove.** A health check needs evidence, and unknown is not a fault. A

@@ -89,6 +89,13 @@ Changes made since the list was last written wait in `system/configs/emulationst
 one names the size of the list it belongs to, and is ignored if that no longer matches, by
 EmulationStation and by memROMry. Dates before 2024 are ignored too, because KNULLI did not exist yet.
 
+**The menu needs to be told about pictures.** EmulationStation shows a picture only if the game list
+names one; it looks for matching files by itself only when "Search for local art" is on, and that is
+off by default. Editing `gamelist.xml` while the menu is running is unsafe, because the menu writes it
+too. Instead, `memROMry.sh` uses the menu's own local interface (`127.0.0.1:1234`), which other devices
+cannot reach by default. It sets three pictures, because themes differ: `thumbnail` is box art, `image`
+is a screenshot and `marquee` is a logo. The Art Book Next theme on box art shows only `thumbnail`.
+
 **Some empty files are normal.** KNULLI ships zero-byte launchers such as `sdlpop.sdlpop`, so
 types like that are never reported as broken.
 

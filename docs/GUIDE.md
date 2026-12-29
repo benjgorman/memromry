@@ -46,7 +46,10 @@ Ratings, favourites and play history come from what KNULLI has already recorded 
 One small settings file, `system/configs/memromry/settings.json`, and only when you change an option,
 protect a game or dismiss a suggestion.
 
+When you open it, it also asks KNULLI's menu to show ROM's box art beside memROMry in Tools. That
+changes only memROMry's own entry, and keeps any picture you have chosen yourself.
+
 ## Removing it
 
-Delete `memROMry.sh` and the `memROMry` folder from `roms/tools`, and `system/configs/memromry` if it
-is there.
+Delete `memROMry.sh`, the `memROMry` folder and `images/memROMry-*.png` from `roms/tools`, and
+`system/configs/memromry` if it is there.

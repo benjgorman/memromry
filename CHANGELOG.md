@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0-rc.3 (29 December 2026)
+
+- ROM now appears in the handheld's Tools menu, with box art, a screenshot and a logo. They show up
+  after memROMry has been opened once.
+
 ## 1.0.0-rc.2 (29 December 2026)
 
 - Meet ROM, the resident memory administrator, with original pixel art, moods that follow how full

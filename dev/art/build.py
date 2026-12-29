@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2])]
 
 import pygame
 
@@ -16,7 +16,8 @@ import icons
 import letters
 import rom
 
-TARGET = Path(__file__).resolve().parents[2] / "memromry" / "art"
+ROOT = Path(__file__).resolve().parents[2]
+TARGET = ROOT / "memromry" / "art"
 COLUMNS = 10
 
 
@@ -46,6 +47,8 @@ def main() -> None:
              "icons": {"size": [icons.SIZE] * 2, "names": list(icons.ICONS)},
              "letters": {"size": list(letters.CELL), "order": letters.ORDER}}
     (TARGET / "index.json").write_text(json.dumps(index, separators=(",", ":")) + "\n")
+    import box                              # it is drawn with the sheets that were just saved
+    box.draw(ROOT / "images")
     print(f"{len(frames)} pictures of ROM, {len(icons.ICONS)} icons, {len(letters.ORDER)} letters")
 
 

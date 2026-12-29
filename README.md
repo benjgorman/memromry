@@ -23,7 +23,7 @@ It never changes your games and never goes online.
 2. Unzip it, and copy everything in its `roms/tools` folder into `roms/tools` on your card. That is in
    the `share` folder over the network, or on your second card.
 3. On the handheld, press **Start**, then **Game settings** and **Update gamelists**.
-4. Open **Tools** and choose **memROMry**.
+4. Open **Tools** and choose **memROMry**. Its box art appears once you have opened it.
 
 The buttons are shown on every screen. The [guide](docs/GUIDE.md) explains the numbers, the
 suggestions and how to remove it.
