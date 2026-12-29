@@ -19,8 +19,7 @@ It never changes your games and never goes online.
 
 ## Install
 
-1. Download the zip from [Releases](https://github.com/benjgorman/memromry/releases), or build it with
-   `python3 dev/package.py`.
+1. Download the zip from [Releases](https://github.com/benjgorman/memromry/releases).
 2. Unzip it, and copy everything in its `roms/tools` folder into `roms/tools` on your card. That is in
    the `share` folder over the network, or on your second card.
 3. On the handheld, press **Start**, then **Game settings** and **Update gamelists**.
