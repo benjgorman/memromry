@@ -16,7 +16,7 @@ from memromry import pad, screens, ui
 from memromry.app import App
 from memromry.pad import Pad, find_mapping
 from memromry.platforms import H700_PAD
-from memromry.ui import Canvas, printable, size_text
+from memromry.ui import FOOTER, HEIGHT, WIDTH, Canvas, printable, size_text
 
 PACKAGE = Path(memromry.__file__).parent
 
@@ -27,6 +27,12 @@ def window():
     pygame.font.init()
     yield pygame.display.set_mode((640, 480))
     pygame.quit()
+
+
+@pytest.fixture(params=demo.SCREENS)
+def any_screen(request):
+    yield pygame.display.set_mode(demo.screen(request.param))
+    pygame.display.set_mode((640, 480))
 
 
 def finish(app):
@@ -55,7 +61,7 @@ def snapshot(root):
             for d, dirs, files in os.walk(root) for n in dirs + files}
 
 
-def test_every_screen_can_be_reached_and_drawn_without_touching_the_card(pretend):
+def test_every_screen_can_be_reached_and_drawn_without_touching_the_card(pretend, any_screen):
     before = snapshot(pretend.root)
     app = finish(App(pretend))
     seen = set()
@@ -64,7 +70,7 @@ def test_every_screen_can_be_reached_and_drawn_without_touching_the_card(pretend
     def within_the_screen(text, x, y, *rest, right=False, centre=False, **style):
         wide = write(text, x, y, *rest, right=right, centre=centre, **style)
         left = x - wide if right else x - wide // 2 if centre else x
-        assert 0 <= left and left + wide <= 640, text
+        assert 0 <= left and left + wide <= app.canvas.wide and 0 < y < app.canvas.tall, text
         return wide
     app.canvas.text = within_the_screen
 
@@ -131,6 +137,65 @@ def test_empty_and_missing_cards(tmp_path, scenario):
     else:
         assert isinstance(app.stack[-1], screens.Systems) and not app.stack[-1].rows
     press(app, pad.DOWN, pad.PAGE_DOWN, pad.SORT)
+
+
+# Screens of other sizes ---------------------------------------------------------------------
+
+def test_everything_is_drawn_with_all_the_pixels_there_are():
+    canvas, seen = Canvas(), {}
+    for name in demo.SCREENS:
+        canvas.resize(*demo.screen(name))
+        seen[name] = canvas.wide, canvas.tall, canvas.zoom
+        assert canvas.surface.get_size() == demo.screen(name) and canvas.unit == 2 * canvas.zoom
+    assert seen == {"640x480": (640, 480, 1), "720x480": (720, 480, 1), "720x720": (720, 720, 1),
+                    "1024x768": (683, 512, 1.5), "1280x720": (853, 480, 1.5)}
+    for screen in ((480, 320), (320, 240), (800, 480), (1240, 1080), (1920, 1080), (480, 640)):
+        canvas.resize(*screen)
+        assert canvas.wide >= WIDTH and canvas.tall >= HEIGHT
+        assert abs(canvas.wide / canvas.tall / (screen[0] / screen[1]) - 1) < 0.005
+        assert canvas.surface.get_size() == screen or min(screen[0] / WIDTH, screen[1] / HEIGHT) < 1
+
+
+def test_nothing_is_left_black(pretend, any_screen):
+    app = finish(App(pretend))
+    any_screen.fill((255, 0, 255))
+    app.draw(pygame.display.get_surface())
+    wide, tall = any_screen.get_size()
+    edge = [any_screen.get_at((x, y))[:3] for x in range(0, wide, 7) for y in (0, tall - 1)]
+    edge += [any_screen.get_at((x, y))[:3] for y in range(0, tall, 7) for x in (0, wide - 1)]
+    assert not {(0, 0, 0), (255, 0, 255)} & set(edge)
+
+
+def test_the_overview_never_overlaps_itself(pretend, any_screen):
+    app = finish(App(pretend))
+    panels, draw = [], app.canvas.panel
+    app.canvas.panel = lambda rect, *rest: (panels.append(pygame.Rect(rect)), draw(rect, *rest))
+    app.draw(pygame.display.get_surface())
+    slots = panels[-6:]
+    assert all(slot.collidelist(slots[:place]) < 0 for place, slot in enumerate(slots))
+    assert all(slot.right <= app.canvas.wide - 10 and slot.bottom < app.canvas.tall - FOOTER for slot in slots)
+    home = next(p for p in panels if p.left == 10 and p.width == app.canvas.wide - 20)
+    assert home.collidelist(slots) < 0
+
+
+def test_a_screen_that_changes_size_keeps_its_place(pretend):
+    app = finish(App(pretend))
+    try:
+        pygame.display.set_mode((720, 720))
+        press(app, pad.RIGHT, pad.SELECT, *[pad.DOWN] * 10)
+        files = app.stack[-1]
+        assert files.visible == 11 and files.first == 0
+        pygame.display.set_mode((1280, 720))    # a television was plugged in
+        app.draw(pygame.display.get_surface())
+        assert files.visible == 7 and files.cursor == 10 and files.first == 4
+        press(app, pad.SELECT)
+        lines = app.stack[-1].lines
+        pygame.display.set_mode((640, 480))
+        app.draw(pygame.display.get_surface())
+        assert app.stack[-1].lines is not lines
+        assert max(app.canvas.width(line) for line, _ in app.stack[-1].lines) <= 640 - 2 * ui.MARGIN - 16
+    finally:
+        pygame.display.set_mode((640, 480))
 
 
 def test_cursor_stays_in_view():

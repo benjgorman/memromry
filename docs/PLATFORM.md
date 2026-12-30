@@ -47,6 +47,12 @@ whenever a controller is present.
 memROMry reads that file at start-up, using KNULLI's own matching order. The table above is only
 a fallback. Menu + Start exits, as elsewhere in KNULLI.
 
+**Screens differ, and the button maps are already there.** From KNULLI's `knulli-resolution` script: the RG34XX and
+RG34XX SP are 720 × 480, the RG CubeXX is 720 × 720, and the other H700 handhelds are 640 × 480. The
+RG28XX's panel is upright, but KNULLI's SDL turns it and reports 640 × 480. The TrimUI Brick (1024 × 768)
+and Smart Pro (1280 × 720) sizes come from muOS's device list. `es_input.cfg` has a map for each of them by
+printed label, so no other handheld needs one here.
+
 **Only one card holds games at a time.** `/userdata` is either the SHARE partition of card 1 or
 the whole of card 2 (`board/fsoverlay/etc/init.d/S11share`). With two cards, card 2 is mounted at
 `/var/knullifs`, bound to `/userdata`, and may also appear under `/media`. memROMry removes the
@@ -119,6 +125,11 @@ Confirmed again for 1.0.0-rc.2, off screen, on the same card:
 - [x] Reads ratings for 61 games, play dates for 28 and saves for 18, out of 69 games.
 - [x] Drawing a screen takes 7 to 21 ms, and a frame of ROM's animation up to 1.4 ms. Peak memory 48 MB.
 
+Confirmed again on 30 December 2026, off screen, on the same handheld:
+
+- [x] Drawing the overview takes 21 ms at 640 × 480 and 48 ms at 1280 × 720, the size of a television. A list
+      takes 14 and 27 ms.
+
 Confirmed on the handheld's own screen, installing the public 1.0.0-rc.3 download from scratch:
 
 - [x] memROMry is listed after **Update gamelists**, opens with A and closes with B.
@@ -138,5 +149,16 @@ Still to check by hand:
 - [ ] Game counts are close to the counts shown in the KNULLI menu.
 - [ ] Text is comfortable to read at arm's length.
 - [ ] Sleep and wake while memROMry is open.
+
+Still to check on other handhelds, none of which we have:
+
+- [ ] RG34XX, RG CubeXX, TrimUI Brick and TrimUI Smart Pro: the picture fills the screen, and the buttons do
+      what the footer says.
+- [ ] TrimUI Brick and Smart Pro: moving through a list is smooth.
+
+And on a television, from any handheld with HDMI:
+
+- [ ] The picture fills the screen, and text and pixel art are sharp.
+- [ ] Plugging the cable in or out while memROMry is open leaves it usable.
 
 If it closes straight away, the reason is in `/tmp/memromry.log` until the next restart.

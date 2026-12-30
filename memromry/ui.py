@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import random
 from collections import OrderedDict
@@ -13,7 +14,7 @@ import pygame
 from .platforms import ART, BIOS, GAMES, OTHER, SAVES, THEMES
 from .sprites import Art, ready
 
-WIDTH, HEIGHT = 640, 480
+WIDTH, HEIGHT = 640, 480                    # the smallest canvas; every layout starts from it
 MARGIN = 20
 HEADER, FOOTER = 70, 40
 
@@ -43,7 +44,7 @@ SERIES = {
 
 SMALL, BODY = 16, 18
 FONTS = os.path.join(os.path.dirname(__file__), "fonts")
-BUBBLE_TEXT = 492                           # room for one line in the bubble above a list
+BUBBLE_TEXT = 492                           # room for one line in the bubble above a list, at least
 SEAT = 29                                   # the row of ROM's picture that rests on a ledge
 
 
@@ -75,19 +76,50 @@ def blend(a: tuple, b: tuple, share: float) -> tuple:
     return tuple(round(x + (y - x) * share) for x, y in zip(a, b))
 
 
+def enlargement(wide: int, tall: int) -> float:
+    """How many pixels of this screen there are to one of ours. It goes up in halves, because everything
+    is drawn in squares of two: they become three pixels, or four, and stay as sharp as they were."""
+    return max(1.0, math.floor(2 * min(wide / WIDTH, tall / HEIGHT)) / 2)
+
+
 class Canvas:
+    """Everything here is measured as if a pixel were as big as it is on a 640 by 480 screen, and drawn
+    with all the pixels there really are. The surface has as many as the screen, so nothing is enlarged."""
+
     def __init__(self, fallback_fonts: tuple[str, ...] = ()):
-        self.surface = pygame.Surface((WIDTH, HEIGHT))
         self.art = Art()
-        self.cast: tuple[str, int, int, int] | None = None      # ROM: move, left, top, scale
+        self.cast: tuple[str, int, int, int] | None = None      # ROM: move, left, top, scale, in real pixels
         self._fallback = next((p for p in fallback_fonts if os.path.exists(p)), None)
         self._fonts: dict[tuple, pygame.font.Font] = {}
         self._texts: OrderedDict[tuple, pygame.Surface] = OrderedDict()
         self._shapes: OrderedDict[tuple, pygame.Surface] = OrderedDict()
+        self.resize(WIDTH, HEIGHT)
+
+    def resize(self, wide: int, tall: int) -> None:
+        """Fill a screen of this many pixels."""
+        self.screen, self.zoom = (wide, tall), enlargement(wide, tall)
+        self.unit = round(2 * self.zoom)        # the side of one square of a drawing, in real pixels
+        small = min(1.0, wide / WIDTH, tall / HEIGHT)           # a smaller screen gets a reduced picture
+        size = round(wide / small), round(tall / small)
+        self.wide, self.tall = round(size[0] / self.zoom), round(size[1] / self.zoom)
+        self._texts.clear(), self._shapes.clear()
+        self.surface = pygame.Surface(size)
+
+    # From our measurements to real pixels ---------------------------------------------
+
+    def at(self, value: float) -> int:
+        return math.floor(value * self.zoom + 0.5)
+
+    def spot(self, rect) -> pygame.Rect:
+        """Edges are rounded rather than sizes, so that whatever touches here still touches there."""
+        x, y, wide, tall = rect
+        left, top = self.at(x), self.at(y)
+        return pygame.Rect(left, top, self.at(x + wide) - left, self.at(y + tall) - top)
 
     # Text ---------------------------------------------------------------------------
 
     def _font(self, size: int, bold: bool, text: str) -> pygame.font.Font:
+        size = round(size * self.zoom)
         path = os.path.join(FONTS, f"DejaVuSans{'-Bold' if bold else ''}.ttf")
         font = self._fonts.get((path, size))
         if font is None:
@@ -101,7 +133,7 @@ class Canvas:
 
     def width(self, text: str, size: int = BODY, bold: bool = False) -> int:
         text = printable(text)
-        return self._font(size, bold, text).size(text)[0]
+        return math.ceil(self._font(size, bold, text).size(text)[0] / self.zoom)
 
     def text(self, text: str, x: int, y: int, size: int = BODY, colour=TEXT,
              bold: bool = False, right: bool = False, centre: bool = False) -> int:
@@ -116,21 +148,29 @@ class Canvas:
                 self._texts.popitem(last=False)
         else:
             self._texts.move_to_end(key)
-        left = x - image.get_width() if right else x - image.get_width() // 2 if centre else x
-        self.surface.blit(image, (left, y - image.get_height() // 2))
-        return image.get_width()
+        return self._write(image, x, self.at(y) - image.get_height() // 2, right, centre)
+
+    def _write(self, image: pygame.Surface, x: float, top: int, right: bool, centre: bool) -> int:
+        wide, left = image.get_width(), self.at(x)
+        self.surface.blit(image, (left - wide if right else left - wide // 2 if centre else left, top))
+        return math.ceil(wide / self.zoom)
+
+    def _word(self, text: str, scale: int = 2, colour=TEXT) -> pygame.Surface:
+        return self.art.word(text, int(scale * self.zoom), colour)
+
+    def spelled(self, text: str, scale: int = 2) -> int:
+        """How wide something is in the pixel lettering."""
+        return math.ceil(self._word(text, scale).get_width() / self.zoom)
 
     def pixels(self, text: str, x: int, y: int, scale: int = 2, colour=TEXT,
                right: bool = False, centre: bool = False) -> int:
         """The pixel lettering, for names and headings. y is the middle of a capital letter."""
-        image = self.art.word(text, scale, colour)
-        left = x - image.get_width() if right else x - image.get_width() // 2 if centre else x
-        self.surface.blit(image, (left, y - 7 * scale // 2))
-        return image.get_width()
+        return self._write(self._word(text, scale, colour), x, self.at(y) - 7 * int(scale * self.zoom) // 2,
+                           right, centre)
 
     def heading(self, text: str, x: int, y: int, width: int, colour=TEXT) -> None:
         """Pixel lettering where it can spell the title and fits; the reading font otherwise."""
-        if self.art.can_write(text) and self.art.word(text, 2, colour).get_width() <= width:
+        if self.art.can_write(text) and self.spelled(text) <= width:
             self.pixels(text, x, y, 2, colour)
         else:
             self.text(self.fit(text, width, BODY, True), x, y, BODY, colour, True)
@@ -168,13 +208,13 @@ class Canvas:
     # Shapes -------------------------------------------------------------------------
 
     def box(self, rect, colour, outline: int = 0) -> None:
-        pygame.draw.rect(self.surface, colour, rect, outline)
+        pygame.draw.rect(self.surface, colour, self.spot(rect), self.at(outline))
 
     def _shape(self, key: tuple, draw) -> pygame.Surface:
-        """Anything with a gradient or a glow is drawn once and kept."""
+        """Anything with a gradient or a glow is drawn once and kept. All of it is in real pixels."""
         image = self._shapes.get(key)
         if image is None:
-            image = self._shapes[key] = ready(draw(*key[1:]))
+            image = self._shapes[key] = ready(draw(*key[1:], self.unit))
             if len(self._shapes) > 60:
                 self._shapes.popitem(last=False)
         else:
@@ -183,24 +223,26 @@ class Canvas:
 
     def panel(self, rect, top=PANEL_LIT, bottom=PANEL, edge=LINE) -> None:
         """A softly lit panel with stepped pixel corners."""
-        x, y, wide, tall = rect
+        x, y, wide, tall = self.spot(rect)
         self.surface.blit(self._shape(("panel", wide, tall, top, bottom, edge), _panel), (x, y))
 
     def glow(self, rect, colour=PINK, strength: int = 90) -> None:
-        x, y, wide, tall = rect
-        self.surface.blit(self._shape(("glow", wide, tall, colour, strength), _glow), (x - 16, y - 16))
+        x, y, wide, tall = self.spot(rect)
+        spread = 8 * self.unit
+        self.surface.blit(self._shape(("glow", wide, tall, colour, strength), _glow), (x - spread, y - spread))
 
     def halo(self, x: int, y: int, wide: int, tall: int, colour=PINK, strength: int = 70) -> None:
         """A round pool of light, centred on a point."""
+        wide, tall = self.at(wide), self.at(tall)
         image = self._shape(("halo", wide, tall, colour, strength), _halo)
-        self.surface.blit(image, (x - wide // 2, y - tall // 2))
+        self.surface.blit(image, (self.at(x) - wide // 2, self.at(y) - tall // 2))
 
     def icon(self, name: str, x: int, y: int, scale: int = 2) -> None:
-        self.surface.blit(self.art.icon(name, scale), (x, y))
+        self.surface.blit(self.art.icon(name, int(scale * self.zoom)), (self.at(x), self.at(y)))
 
     def fill(self, rect, series: str) -> None:
         """An area in a category's colour and texture."""
-        area = pygame.Rect(rect)
+        area = self.spot(rect)
         tile = self._shape(("tile", series), _tile)
         self.surface.set_clip(area.clip(self.surface.get_rect()))
         for x in range(area.left, area.right, tile.get_width()):
@@ -221,11 +263,13 @@ class Canvas:
     def backdrop(self) -> None:
         """Every screen starts here."""
         self.cast = None
-        self.surface.blit(self._shape(("backdrop",), _backdrop), (0, 0))
+        self.surface.blit(self._shape(("backdrop", *self.surface.get_size()), _backdrop), (0, 0))
 
-    def rom(self, move: str, x: int, y: int, scale: int) -> None:
-        """Put ROM on this screen, with x his centre line and y the ground under his boots."""
-        self.cast = (move, x - 22 * scale, y - 38 * scale, scale)
+    def rom(self, move: str, x: int, y: int, scale: int, seated: bool = False) -> None:
+        """Put ROM on this screen, with x his centre line and y the ground under his boots, or the ledge he
+        is sitting on."""
+        size = int(scale * self.zoom)           # whole numbers only, or his pixels would not be square
+        self.cast = (move, self.at(x) - 22 * size, self.at(y) - (SEAT if seated else 38) * size, size)
 
     def bubble(self, text: str, rect, tail: str, size: int = SMALL) -> None:
         """A speech bubble. tail is the side ROM is on."""
@@ -250,39 +294,40 @@ class Canvas:
     def header(self, title: str, note: str, line: str, move: str) -> None:
         """The top of every list: a title, and ROM sitting on a shelf saying something."""
         self.backdrop()
-        self.box((0, HEADER - 2, WIDTH, 2), LINE)
-        self.box((0, HEADER, WIDTH, 2), INK)
-        self.halo(586, 30, 150, 96)
-        for x, y, wide, tall, colour in ((542, 52, 88, 2, LAVENDER), (542, 54, 88, 4, LINE),
-                                         (550, 58, 6, 4, LINE), (616, 58, 6, 4, LINE)):
-            self.box((x, y, wide, tall), colour)
-        self.cast = (move, 586 - 44, 53 - SEAT * 2, 2)
+        self.box((0, HEADER - 2, self.wide, 2), LINE)
+        self.box((0, HEADER, self.wide, 2), INK)
+        shelf = self.wide - 98
+        self.halo(shelf + 44, 30, 150, 96)
+        for x, y, wide, tall, colour in ((0, 52, 88, 2, LAVENDER), (0, 54, 88, 4, LINE),
+                                         (8, 58, 6, 4, LINE), (74, 58, 6, 4, LINE)):
+            self.box((shelf + x, y, wide, tall), colour)
+        self.rom(move, shelf + 44, 53, 2, seated=True)
         height = 18 if line else 34
-        taken = self.text(note, 526, height, SMALL, DIM, right=True) + 16 if note else 0
-        self.heading(title, MARGIN, height, 506 - taken)
+        taken = self.text(note, shelf - 16, height, SMALL, DIM, right=True) + 16 if note else 0
+        self.heading(title, MARGIN, height, shelf - 16 - MARGIN - taken)
         if line:
-            self.bubble(line, (12, 34, BUBBLE_TEXT + 24, 28), "right")
+            self.bubble(line, (12, 34, shelf - 26, 28), "right")
 
     def footer(self, hints: list[tuple[str, str]], place: str = "") -> None:
-        top = HEIGHT - FOOTER
-        self.box((0, top, WIDTH, FOOTER), INK)
-        self.box((0, top, WIDTH, 2), LINE)
+        top = self.tall - FOOTER
+        self.box((0, top, self.wide, FOOTER), INK)
+        self.box((0, top, self.wide, 2), LINE)
         x, middle = 14, top + FOOTER // 2 + 1
         for button, label in hints:
-            wide = max(26, self.art.word(button, 2, INK).get_width() + 14)
+            wide = max(26, self.spelled(button) + 14)
             self.panel((x, middle - 13, wide, 26), blend(LAVENDER, (255, 255, 255), 0.25), LAVENDER,
                        (128, 106, 190))
             self.pixels(button, x + wide // 2, middle, 2, INK, centre=True)
             x += wide + 7
             x += self.text(label, x, middle, SMALL, TEXT) + 15
         if place:
-            self.text(place, WIDTH - 14, middle, SMALL, DIM, right=True)
+            self.text(place, self.wide - 14, middle, SMALL, DIM, right=True)
 
     def message(self, title: str, body: str, top: int = 150) -> None:
-        self.heading(title, (WIDTH - self.art.word(title, 2, TEXT).get_width()) // 2, top, WIDTH)
-        for line in self.wrap(body, WIDTH - 140):
+        self.heading(title, (self.wide - self.spelled(title)) // 2, top, self.wide)
+        for line in self.wrap(body, self.wide - 140):
             top += 26
-            self.text(line, WIDTH // 2, top + 12, BODY, DIM, centre=True)
+            self.text(line, self.wide // 2, top + 12, BODY, DIM, centre=True)
 
 
 def _squeeze(text: str, keep: int) -> str:
@@ -291,47 +336,50 @@ def _squeeze(text: str, keep: int) -> str:
 
 
 # Pictures drawn once -----------------------------------------------------------------------------
+# In real pixels. unit is the side of one square of a drawing: 2 on a screen of 640 by 480.
 
-def _backdrop() -> pygame.Surface:
+def _backdrop(wide: int, tall: int, unit: int) -> pygame.Surface:
     """Midnight, with a few pixel stars."""
-    image = pygame.Surface((WIDTH, HEIGHT))
-    for y in range(0, HEIGHT, 4):               # bands, so the gradient looks drawn rather than smooth
-        image.fill(blend(NIGHT, DUSK, y / HEIGHT), (0, y, WIDTH, 4))
+    image = pygame.Surface((wide, tall))
+    for y in range(0, tall, 2 * unit):          # bands, so the gradient looks drawn rather than smooth
+        image.fill(blend(NIGHT, DUSK, y / tall), (0, y, wide, 2 * unit))
     stars = random.Random(35)
-    for _ in range(46):
-        x, y = stars.randrange(0, WIDTH, 2), stars.randrange(0, HEIGHT - FOOTER, 2)
-        image.fill(stars.choice(((54, 40, 96), (66, 48, 112), (84, 58, 124))), (x, y, 2, 2))
+    for _ in range(46 * wide * tall * 4 // (WIDTH * HEIGHT * unit * unit)):
+        x, y = stars.randrange(0, wide, unit), stars.randrange(0, tall - FOOTER * unit // 2, unit)
+        image.fill(stars.choice(((54, 40, 96), (66, 48, 112), (84, 58, 124))), (x, y, unit, unit))
     return image
 
 
-def _panel(wide: int, tall: int, top: tuple, bottom: tuple, edge: tuple) -> pygame.Surface:
+def _panel(wide: int, tall: int, top: tuple, bottom: tuple, edge: tuple, unit: int) -> pygame.Surface:
     image = pygame.Surface((wide, tall), pygame.SRCALPHA)
 
     def row(y: int, height: int) -> int:        # how far the corner steps in on this row
         near = min(y, height - 1 - y)
-        return 4 if near < 2 else 2 if near < 4 else 0
+        return 2 * unit if near < unit else unit if near < 2 * unit else 0
     for y in range(tall):
         inset = row(y, tall)
         image.fill(edge, (inset, y, wide - 2 * inset, 1))
-    for y in range(tall - 4):
-        inset = row(y, tall - 4)
-        colour = blend(top, bottom, y / max(1, tall - 5))
-        if y < 2:
+    inner = tall - 2 * unit
+    for y in range(inner):
+        inset = row(y, inner)
+        colour = blend(top, bottom, y / max(1, inner - 1))
+        if y < unit:
             colour = blend(colour, edge, 0.35)  # light catching the upper lip
-        image.fill(colour, (2 + inset, y + 2, wide - 4 - 2 * inset, 1))
+        image.fill(colour, (unit + inset, y + unit, wide - 2 * unit - 2 * inset, 1))
     return image
 
 
-def _glow(wide: int, tall: int, colour: tuple, strength: int) -> pygame.Surface:
-    small = pygame.Surface(((wide + 32) // 4, (tall + 32) // 4), pygame.SRCALPHA)
+def _glow(wide: int, tall: int, colour: tuple, strength: int, unit: int) -> pygame.Surface:
+    wide, tall = wide + 16 * unit, tall + 16 * unit
+    small = pygame.Surface((wide // (2 * unit), tall // (2 * unit)), pygame.SRCALPHA)
     small.fill((*colour, 0))
     pygame.draw.rect(small, (*colour, strength), (3, 3, small.get_width() - 6, small.get_height() - 6),
                      border_radius=3)
     soft = pygame.transform.smoothscale(small, (max(1, small.get_width() // 2), max(1, small.get_height() // 2)))
-    return pygame.transform.smoothscale(soft, (wide + 32, tall + 32))
+    return pygame.transform.smoothscale(soft, (wide, tall))
 
 
-def _halo(wide: int, tall: int, colour: tuple, strength: int) -> pygame.Surface:
+def _halo(wide: int, tall: int, colour: tuple, strength: int, unit: int) -> pygame.Surface:
     small = pygame.Surface((32, 32), pygame.SRCALPHA)
     for x in range(32):
         for y in range(32):
@@ -340,17 +388,16 @@ def _halo(wide: int, tall: int, colour: tuple, strength: int) -> pygame.Surface:
     return pygame.transform.smoothscale(small, (wide, tall))
 
 
-def _tile(series: str) -> pygame.Surface:
+def _tile(series: str, unit: int) -> pygame.Surface:
     colour, texture = SERIES[series]
     shade = blend(colour, INK, 0.42)
-    tile = pygame.Surface((8, 8))
+    tile = pygame.Surface((4 * unit, 4 * unit))
     tile.fill(blend(colour, INK, 0.75) if texture == "sparse" else colour)
-    for x in range(8):
-        for y in range(8):
-            if {"slash": (x // 2 + y // 2) % 4 == 0, "dots": x % 8 // 2 == 1 and y % 8 // 2 == 1,
-                    "rows": y // 2 == 1, "columns": x // 2 == 1, "grid": x // 2 == 1 or y // 2 == 1,
-                    }.get(texture, False):
-                tile.set_at((x, y), shade)
-            elif texture == "sparse" and x // 2 == 1 and y // 2 == 1:
-                tile.set_at((x, y), colour)
+    for x in range(4):                          # four squares by four
+        for y in range(4):
+            if {"slash": (x + y) % 4 == 0, "dots": x == 1 and y == 1, "rows": y == 1, "columns": x == 1,
+                    "grid": x == 1 or y == 1}.get(texture, False):
+                tile.fill(shade, (x * unit, y * unit, unit, unit))
+            elif texture == "sparse" and x == 1 and y == 1:
+                tile.fill(colour, (x * unit, y * unit, unit, unit))
     return tile

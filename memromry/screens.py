@@ -20,7 +20,6 @@ from .volumes import Volume
 if TYPE_CHECKING:
     from .app import App
 
-INNER = WIDTH - 2 * MARGIN
 SORTS = ("size", "name", "files")
 
 HEALTH = {
@@ -61,6 +60,10 @@ class Screen:
     _situation = None
     _line = ""
     _move = ""
+    wide, tall = WIDTH, HEIGHT              # the canvas it will be drawn on
+
+    def resize(self, wide: int, tall: int) -> None:
+        self.wide, self.tall = wide, tall
 
     def voice(self, app: App) -> tuple[str, dict[str, str]]:
         return "details", {}
@@ -106,9 +109,15 @@ class ListScreen(Screen):
         if self.sorts:
             self._sort()
 
+    def resize(self, wide: int, tall: int) -> None:
+        changed = tall != self.tall
+        super().resize(wide, tall)
+        if changed:
+            self.move(0)                    # keep the cursor in view
+
     @property
     def visible(self) -> int:
-        return (HEIGHT - FOOTER - self.top) // self.row_height
+        return (self.tall - FOOTER - self.top) // self.row_height
 
     def key(self, row: Any, sort: str) -> Any:
         raise NotImplementedError
@@ -162,7 +171,7 @@ class ListScreen(Screen):
             canvas.message(*self.empty)
             return
         y = self.top + (self.cursor - self.first) * self.row_height
-        highlight(canvas, (14, y, WIDTH - 28, self.row_height - 3))
+        highlight(canvas, (14, y, canvas.wide - 28, self.row_height - 3))
         for line, row in enumerate(self.rows[self.first:self.first + self.visible]):
             self.draw_row(canvas, app, row, self.top + line * self.row_height,
                           self.first + line == self.cursor)
@@ -176,7 +185,7 @@ class ListScreen(Screen):
         middle = y + (self.row_height - 3) // 2
         canvas.panel((20, middle - 20, 40, 40), INK, (38, 27, 70), PINK if chosen else LINE)
         canvas.icon(icon, 24, middle - 16)
-        x, right = 70, WIDTH - 26
+        x, right = 70, canvas.wide - 26
         used = canvas.text(value, right, middle - 10, BODY, TEXT, True, right=True)
         canvas.text(canvas.fit(name, right - used - 16 - x, BODY, chosen), x, middle - 10, BODY,
                     TEXT, chosen)
@@ -237,26 +246,29 @@ class Scanning(Screen):
 
     def draw(self, canvas: Canvas, app: App) -> None:
         progress = app.worker.progress
+        middle, down = canvas.wide // 2, (canvas.tall - HEIGHT) // 2
         canvas.backdrop()
         canvas.footer([("B", "Cancel")])
-        canvas.halo(WIDTH // 2, 170, 420, 300)
-        canvas.rom("scan", WIDTH // 2, 272, 5)
+        canvas.halo(middle, down + 170, 420, 300)
+        canvas.rom("scan", middle, down + 272, 5)
         if line := self.remark(app)[0]:
-            canvas.bubble(line, (60, 20, WIDTH - 120, 36), "down", BODY)
-        canvas.box((200, 272, 240, 2), LAVENDER)
-        canvas.box((200, 274, 240, 4), LINE)
-        canvas.pixels("Reading your card", WIDTH // 2, 304, 2, TEXT, centre=True)
+            canvas.bubble(line, (middle - 260, down + 20, 520, 36), "down", BODY)
+        canvas.box((middle - 120, down + 272, 240, 2), LAVENDER)
+        canvas.box((middle - 120, down + 274, 240, 4), LINE)
+        canvas.pixels("Reading your card", middle, down + 304, 2, TEXT, centre=True)
         storage = app.worker.storage
         if storage and storage.volumes[0].used:
             share = min(1.0, progress.bytes / storage.volumes[0].used)
-            canvas.panel((116, 324, 408, 28), INK, INK, LAVENDER)
+            left = middle - 204
+            canvas.panel((left, down + 324, 408, 28), INK, INK, LAVENDER)
             for block in range(round(share * 32)):
-                canvas.box((122 + block * 12 + block // 4, 330, 10, 16), (255, 143 + block * 3, 190 + block))
+                canvas.box((left + 6 + block * 12 + block // 4, down + 330, 10, 16),
+                           (255, 143 + block * 3, 190 + block))
         label = progress.label and getattr(app.worker.systems.get(progress.label), "name", progress.label)
-        canvas.text(canvas.fit(label or "Getting ready", 400), WIDTH // 2, 372, BODY, TEXT, centre=True)
+        canvas.text(canvas.fit(label or "Getting ready", 400), middle, down + 372, BODY, TEXT, centre=True)
         canvas.text(f"{count_text(progress.files, 'file')}, {size_text(progress.bytes)} so far",
-                    WIDTH // 2, 396, SMALL, DIM, centre=True)
-        canvas.text("memROMry never changes your games.", WIDTH // 2, 422, SMALL, DIM, centre=True)
+                    middle, down + 396, SMALL, DIM, centre=True)
+        canvas.text("memROMry never changes your games.", middle, down + 422, SMALL, DIM, centre=True)
 
 
 class Problem(Screen):
@@ -272,13 +284,15 @@ class Problem(Screen):
     def draw(self, canvas: Canvas, app: App) -> None:
         canvas.backdrop()
         canvas.footer([("Y", "Try again"), ("B", "Back" if app.data else "Exit")])
-        canvas.halo(WIDTH // 2, 150, 380, 280)
-        canvas.rom("confused", WIDTH // 2, 254, 5)
+        middle, down = canvas.wide // 2, (canvas.tall - HEIGHT) // 2
+        canvas.halo(middle, down + 150, 380, 280)
+        canvas.rom("confused", middle, down + 254, 5)
         if line := self.remark(app)[0]:
-            canvas.bubble(line, (60, 10, WIDTH - 120, 36), "down", BODY)
+            canvas.bubble(line, (middle - 260, down + 10, 520, 36), "down", BODY)
         canvas.message("Storage not available",
-                       f"{app.worker.error}. Check that the card is inserted, then try again.", 286)
-        canvas.text(canvas.fit(app.worker.root, INNER, SMALL), WIDTH // 2, 420, SMALL, DIM, centre=True)
+                       f"{app.worker.error}. Check that the card is inserted, then try again.", down + 286)
+        canvas.text(canvas.fit(app.worker.root, canvas.wide - 2 * MARGIN, SMALL), middle, down + 420, SMALL, DIM,
+                    centre=True)
 
 
 # The overview ------------------------------------------------------------------------------------
@@ -320,36 +334,43 @@ class Overview(Screen):
         canvas.backdrop()
         canvas.footer([("A", "Open"), ("B", "Back" if app.first_data else "Exit"), ("Y", "Rescan")])
         self._draw_name(canvas)
-        canvas.text(f"{volume.card}  {volume.filesystem}".strip(), WIDTH - 16, 21, SMALL, DIM, right=True)
-        canvas.panel((10, 42, 620, 258))
-        canvas.halo(92, 112, 176, 160)
-        canvas.box((26, 178, 132, 2), LAVENDER)
-        canvas.box((26, 180, 132, 4), LINE)
+        canvas.text(f"{volume.card}  {volume.filesystem}".strip(), canvas.wide - 16, 21, SMALL, DIM, right=True)
+        # On a taller screen ROM grows, in whole steps, and everything under him moves down.
+        size = min(6, 4 + (canvas.tall - HEIGHT) // 120)
+        ground, middle, left = 26 + 38 * size, 23 * size, 89 * size // 2
+        canvas.panel((10, 42, canvas.wide - 20, ground + 80))
+        canvas.halo(middle, ground - 66, 44 * size, 40 * size)
+        ledge = 33 * size
+        canvas.box((middle - ledge // 2, ground, ledge, 2), LAVENDER)
+        canvas.box((middle - ledge // 2, ground + 2, ledge, 4), LINE)
         line, _ = self.remark(app)
         canvas.rom(rom.STANDING[self._situation if self._situation != "scanned" else app.mood()],
-                   92, 178, 4)
+                   middle, ground, size)
+        top = 51
         if line:
-            canvas.bubble(line, (176, 51, 444, 52), "left", BODY)
-        self._draw_storage(canvas, app, volume, 130 if line else 104)
+            canvas.bubble(line, (left - 2, top, canvas.wide - 18 - left, 13 * size), "left", BODY)
+            top += 13 * size
+        self._draw_storage(canvas, app, volume, left, (top + ground + 12) // 2 - 16, ground + 12)
         for place, row in enumerate(self.rows):
-            self._draw_slot(canvas, app, row, place)
+            self._draw_slot(canvas, app, row, place, ground + 128)
 
     @staticmethod
     def _draw_name(canvas: Canvas) -> None:
         x = 16 + canvas.pixels("mem", 16, 21, 3, TEXT) + 6
-        wide = canvas.art.word("ROM", 3, INK).get_width() + 12
+        wide = canvas.spelled("ROM", 3) + 12
         canvas.glow((x, 6, wide, 30), PINK, 70)
         canvas.panel((x, 6, wide, 30), (255, 190, 218), PINK, (255, 214, 232))
         canvas.pixels("ROM", x + 6, 21, 3, INK)
         canvas.pixels("ry", x + wide + 6, 21, 3, TEXT)
 
-    def _draw_storage(self, canvas: Canvas, app: App, volume: Volume, y: int) -> None:
+    def _draw_storage(self, canvas: Canvas, app: App, volume: Volume, x: int, y: int, bar: int) -> None:
+        """How full the card is, from x and y, and what is on it, from the top of the bar."""
         library = app.data.library
         number, unit = size_text(volume.used).split(" ")
-        x = 178 + canvas.pixels(number, 178, y + 5, 6, TEXT) + 12
+        x += canvas.pixels(number, x, y + 5, 6, TEXT) + 12
         x += canvas.pixels(unit, x, y + 16, 3, PINK) + 10
         canvas.text("used", x, y + 17, BODY, DIM)
-        right = WIDTH - 24
+        right = canvas.wide - 24
         canvas.text(f"{volume.percent}% full", right, y - 8, BODY, TEXT, True, right=True)
         canvas.text(f"{size_text(volume.free)} free", right, y + 14, BODY,
                     MINT if app.mood() == "roomy" else WARN, True, right=True)
@@ -360,9 +381,10 @@ class Overview(Screen):
         rest = volume.used - sum(size for _, _, size in parts)
         if rest > volume.total * 0.01:
             parts.append(("unread", "Not scanned", rest))
-        self._bar(canvas, parts, volume)
+        self._bar(canvas, parts, volume, bar)
+        column = (canvas.wide - 40) // 4
         for i, (series, label, size) in enumerate(parts + [("", "Free", volume.free)]):
-            left, y = 24 + (i % 4) * 150, 234 + (i // 4) * 36
+            left, y = 24 + (i % 4) * column, bar + 44 + (i // 4) * 36
             if series:
                 canvas.fill((left, y - 7, 14, 14), series)
             else:
@@ -372,8 +394,8 @@ class Overview(Screen):
             canvas.text(size_text(size), left + 21, y + 17, SMALL, TEXT, True)
 
     @staticmethod
-    def _bar(canvas: Canvas, parts: list[tuple[str, str, int]], volume: Volume) -> None:
-        left, top, wide, tall = 20, 190, 600, 32
+    def _bar(canvas: Canvas, parts: list[tuple[str, str, int]], volume: Volume, top: int) -> None:
+        left, wide, tall = 20, canvas.wide - 40, 32
         canvas.panel((left, top, wide, tall), INK, INK, LAVENDER)
         # Compression can make files add up to more than the space they use.
         whole = max(volume.used + volume.free, sum(size for _, _, size in parts), 1)
@@ -383,7 +405,7 @@ class Overview(Screen):
             if share >= 1:
                 span = max(2, round(x + share) - round(x) - 2)
                 canvas.fill((round(x), top + 4, span, tall - 8), series)
-                shine = canvas.surface.subsurface((round(x), top + 4, span, 4))
+                shine = canvas.surface.subsurface(canvas.spot((round(x), top + 4, span, 4)))
                 shine.fill((60, 60, 60), special_flags=1)       # add light along the top
             x += share
 
@@ -392,7 +414,7 @@ class Overview(Screen):
             self.biggest = next((file.size for file in app.data.library.largest(1)), 0)
         return self.biggest
 
-    def _draw_slot(self, canvas: Canvas, app: App, row: str, place: int) -> None:
+    def _draw_slot(self, canvas: Canvas, app: App, row: str, place: int, top: int) -> None:
         issues = app.data.issues
         icon, label, value = {
             "systems": ("systems", "Systems", count_text(app.data.library.games, "game")),
@@ -402,17 +424,25 @@ class Overview(Screen):
             "volumes": ("cards", "Storage cards", count_text(len(app.data.storage.volumes), "volume")),
             "options": ("options", "Options", "Make it yours"),
         }[row]
-        x, y = 14 + (place % 3) * 206, 306 + (place // 3) * 66
-        rect = (x, y, 200, 60)
+        across, down = (canvas.wide - 22) // 3, (canvas.tall - FOOTER - 2 - top) // 2
+        x, y = 14 + (place % 3) * across, top + (place // 3) * down
+        rect = (x, y, across - 6, down - 6)
         chosen = place == self.cursor
         if chosen:
             highlight(canvas, rect)
         else:
             canvas.panel(rect)
-        canvas.icon(icon, x + 10, y + 14)
         warn = row == "health" and issues and any(i.kind != COMPRESS for i in issues)
-        canvas.text(label, x + 52, y + 20, BODY, TEXT, chosen)
-        canvas.text(value, x + 52, y + 41, SMALL, WARN if warn else DIM)
+        if down >= 120:                         # room for a larger picture, with the words under it
+            y += (down - 6 - 112) // 2
+            canvas.icon(icon, x + 14, y, 4)
+            x, y = x + 16, y + 60
+        else:
+            y += (down - 6 - 60) // 2           # in the middle of a box that is a little taller
+            canvas.icon(icon, x + 10, y + 14)
+            x += 52
+        canvas.text(label, x, y + 20, BODY, TEXT, chosen)
+        canvas.text(value, x, y + 41, SMALL, WARN if warn else DIM)
 
 
 def _health_text(app: App) -> str:
@@ -686,7 +716,7 @@ class Suggestions(ListScreen):
         detail = f"{system}. {row.reasons[0]}"
         if row.kind == COMPRESSED:
             detail = f"{system}, now {size_text(game.size)}"
-        elif canvas.width(detail, SMALL) > 540:
+        elif canvas.width(detail, SMALL) > canvas.wide - 100:
             detail = row.reasons[0]
         self.item(canvas, y, chosen, icon, game.name, value, detail)
 
@@ -707,9 +737,14 @@ class Details(Screen):
         self.lines: list[tuple[str, tuple]] = []
         self.first = 0
 
+    def resize(self, wide: int, tall: int) -> None:
+        if wide != self.wide:
+            self.lines = []                     # to be wrapped again
+        super().resize(wide, tall)
+
     @property
     def visible(self) -> int:
-        return (HEIGHT - FOOTER - HEADER - 30) // self.LINE_HEIGHT
+        return (self.tall - FOOTER - HEADER - 30) // self.LINE_HEIGHT
 
     def handle(self, action: str, app: App) -> None:
         step = {pad.UP: -1, pad.DOWN: 1, pad.PAGE_UP: -self.visible,
@@ -731,9 +766,10 @@ class Details(Screen):
     def draw(self, canvas: Canvas, app: App) -> None:
         if not self.lines:
             self.lines = [(line, colour) for text, colour in self.paragraphs
-                          for line in canvas.wrap(text, INNER - 16)]
+                          for line in canvas.wrap(text, canvas.wide - 2 * MARGIN - 16)]
+        self.first = max(0, min(self.first, len(self.lines) - self.visible))
         canvas.header(self.title, "", *self.remark(app))
-        canvas.panel((10, HEADER + 8, WIDTH - 20, HEIGHT - HEADER - FOOTER - 16))
+        canvas.panel((10, HEADER + 8, canvas.wide - 20, canvas.tall - HEADER - FOOTER - 16))
         hints, place = self.hints(app), ""
         if len(self.lines) > self.visible:
             hints.append(("L1 R1", "Page"))
@@ -741,11 +777,11 @@ class Details(Screen):
             place = f"{self.first + 1}-{last} of {len(self.lines)}"
         canvas.footer(hints, place)
         if self.key in app.prefs.protected:
-            canvas.icon("shield", WIDTH - 54, HEADER + 16)
+            canvas.icon("shield", canvas.wide - 54, HEADER + 16)
         for i, (line, colour) in enumerate(self.lines[self.first:self.first + self.visible]):
             y = HEADER + 28 + i * self.LINE_HEIGHT
             if colour == LAVENDER:
-                canvas.heading(line, MARGIN + 8, y, INNER, colour)
+                canvas.heading(line, MARGIN + 8, y, canvas.wide - 2 * MARGIN, colour)
             else:
                 canvas.text(line, MARGIN + 8, y, BODY, colour, colour == PINK)
 
@@ -866,7 +902,7 @@ class Volumes(ListScreen):
     def draw_row(self, canvas: Canvas, app: App, row: Volume, y: int, chosen: bool) -> None:
         canvas.panel((20, y + 24, 40, 40), INK, (38, 27, 70), PINK if chosen else LINE)
         canvas.icon("cards", 24, y + 28)
-        x, right = 70, WIDTH - 26
+        x, right = 70, canvas.wide - 26
         value = "Unavailable" if row.error else f"{row.percent}% full"
         used = canvas.text(value, right, y + 17, BODY, TEXT, True, right=True)
         canvas.text(canvas.fit(f"{row.card}: {self.roles[row.role]}", right - used - 16 - x, BODY, chosen),

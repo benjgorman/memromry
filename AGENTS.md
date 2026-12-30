@@ -6,10 +6,11 @@ other dependencies. Reliability, simplicity and usability come before features.
 ## Commands
 
     python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-    .venv/bin/python -m pytest -q            # about five seconds
+    .venv/bin/python -m pytest -q            # under half a minute
     .venv/bin/python dev/desktop.py          # interface with a pretend card
                                              # --scenario single, full, empty, blank or missing
                                              # --root /path/to/card reads a real one
+                                             # --size 720x720 for another handheld's screen
     .venv/bin/python dev/screenshots.py      # redraw docs/screenshots
     .venv/bin/python dev/art/build.py        # redraw ROM, the icons and the lettering
     .venv/bin/python dev/package.py          # build the release zip
@@ -55,6 +56,10 @@ other dependencies. Reliability, simplicity and usability come before features.
   regulars and protected games alone.
 - **ROM speaks once per screen** and never blocks input. New lines must fit the bubble; a test checks.
 - **Keep the interface thread off the card.** Reading happens in the worker.
+- **Lay screens out from `canvas.wide` and `canvas.tall`**, never `WIDTH` or `HEIGHT`, which are only the
+  smallest canvas. Tests draw every screen at each size in `demo.SCREENS`.
+- **Draw through the canvas's own methods.** They turn those measurements into the screen's real pixels, so
+  nothing is enlarged afterwards. Anything that has to touch `canvas.surface` goes through `canvas.spot`.
 - Every text colour pairing needs 7:1 contrast, and colour is never the only cue.
 - After changing a screen, run `dev/screenshots.py` and look at the result.
 

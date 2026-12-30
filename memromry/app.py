@@ -62,6 +62,7 @@ class App:
         self.push(Scanning())
 
     def push(self, screen: Screen) -> None:
+        screen.resize(self.canvas.wide, self.canvas.tall)
         self.stack.append(screen)
 
     def back(self) -> None:
@@ -221,6 +222,9 @@ class App:
         self.dirty = True
 
     def draw(self, screen: pygame.Surface, now: int = 0) -> None:
+        if screen.get_size() != self.canvas.screen:         # at the start, or a television was plugged in
+            self.canvas.resize(*screen.get_size())
+        self.stack[-1].resize(self.canvas.wide, self.canvas.tall)
         self.stack[-1].draw(self.canvas, self)
         self.behind = self.shown = None
         self.animate(now)
@@ -247,19 +251,15 @@ class App:
         return True
 
     def show(self, screen: pygame.Surface) -> None:
-        width, height = screen.get_size()
-        if (width, height) == (WIDTH, HEIGHT):
-            screen.blit(self.canvas.surface, (0, 0))
-        else:
-            scale = min(width / WIDTH, height / HEIGHT)
-            size = round(WIDTH * scale), round(HEIGHT * scale)
-            screen.fill((0, 0, 0))
-            screen.blit(pygame.transform.smoothscale(self.canvas.surface, size),
-                        ((width - size[0]) // 2, (height - size[1]) // 2))
+        picture = self.canvas.surface
+        if picture.get_size() != screen.get_size():     # only on a screen smaller than any we lay things out for
+            picture = pygame.transform.smoothscale(picture, screen.get_size())
+        screen.blit(picture, (0, 0))
         pygame.display.flip()
 
 
-def run(platform: Platform, root: str | None = None) -> None:
+def run(platform: Platform, root: str | None = None, size: tuple[int, int] = (WIDTH, HEIGHT)) -> None:
+    """size is only for a window: a handheld always uses its whole screen."""
     # Only what is needed: starting the audio device would cost time and power.
     pygame.display.init()
     pygame.font.init()
@@ -270,7 +270,7 @@ def run(platform: Platform, root: str | None = None) -> None:
         pygame.display.set_mode((info.current_w, info.current_h))
         pygame.mouse.set_visible(False)
     else:
-        pygame.display.set_mode((WIDTH, HEIGHT), pygame.RESIZABLE)
+        pygame.display.set_mode(size, pygame.RESIZABLE)
     pygame.display.set_caption("memROMry")
     app = App(platform, root)
     try:

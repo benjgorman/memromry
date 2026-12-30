@@ -5,12 +5,12 @@
 import demo
 import pygame
 import pytest
-from test_app import finish, press, window                           # noqa: F401  (a fixture)
+from test_app import any_screen, finish, press, window               # noqa: F401  (fixtures)
 
 from memromry import memories, pad, rom, screens
 from memromry.app import App
 from memromry.sprites import Actor, Art
-from memromry.ui import BODY, BUBBLE_TEXT, SMALL, Canvas
+from memromry.ui import BODY, BUBBLE_TEXT, HEIGHT, SMALL, Canvas
 
 FACTS = {"system": "PlayStation Portable", "share": "100%", "size": "99.9 GB"}
 SPOKEN_LARGE = {"roomy", "filling", "critical", "no-games", "scanned"}
@@ -21,21 +21,29 @@ def pretend(tmp_path_factory):
     return demo.build("dual", str(tmp_path_factory.mktemp("demo")))
 
 
-def test_every_line_fits_its_bubble():
+@pytest.mark.parametrize("screen", demo.SCREENS)
+def test_every_line_fits_its_bubble(screen):
     canvas = Canvas()
+    canvas.resize(*demo.screen(screen))
+    size = min(6, 4 + (canvas.tall - HEIGHT) // 120)                    # ROM's on the overview
+    large, small = canvas.wide - 18 - 89 * size // 2 - 24, canvas.wide - 148
+    assert small >= BUBBLE_TEXT
     for situation, lines in rom.LINES.items():
         for line in lines:
             text = line.format(**FACTS)
             if situation in SPOKEN_LARGE:
-                assert len(canvas.wrap(text, 444 - 24, BODY)) <= 2, text
+                assert len(canvas.wrap(text, large, BODY)) <= (2 if size < 6 else 3), text
             elif situation in ("scanning", "error"):
                 assert len(canvas.wrap(text, 520 - 24, BODY)) == 1, text
             else:
-                assert len(canvas.wrap(text, BUBBLE_TEXT, SMALL)) == 1, text
+                assert len(canvas.wrap(text, small, SMALL)) == 1, text
 
 
-def test_a_long_system_name_never_overflows():
-    width = Canvas().width
+@pytest.mark.parametrize("screen", demo.SCREENS)
+def test_a_long_system_name_never_overflows(screen):
+    canvas = Canvas()
+    canvas.resize(*demo.screen(screen))
+    width = canvas.width
     script = rom.Script(2)
     for name in ("Super Nintendo Entertainment System", "Neo Geo Pocket Color " * 3):
         for _ in range(20):
@@ -84,7 +92,7 @@ def test_reduced_motion_holds_one_picture():
         assert len({actor.look(now) for now in range(0, 8000, 50)}) == 1
 
 
-def test_animation_redraws_only_rom(pretend):
+def test_animation_redraws_only_rom(pretend, any_screen):               # noqa: F811
     app = finish(App(pretend))
     screen = pygame.display.get_surface()
     app.actor.once = ""

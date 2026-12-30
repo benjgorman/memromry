@@ -1,7 +1,7 @@
 # Design notes
 
 memROMry should feel like the inventory screen of a small, well-made game that happens to be about
-storage. One screen size, 640 × 480, drawn at native resolution and scaled to fit other displays.
+storage. It is designed for 640 × 480, and other screens get the same design with more room.
 
 ## The look
 
@@ -20,6 +20,32 @@ storage. One screen size, 640 × 480, drawn at native resolution and scaled to f
 - **Long names.** Shortened in the middle, because the end holds the region, disc and type. The
   details screen shows the full name. Nothing scrolls by itself.
 - **Units.** Decimal, so a card sold as 128 GB reads as about 128 GB.
+
+## Other screens
+
+The picture always has as many pixels as the screen, so nothing is left black and nothing is enlarged
+afterwards. Layouts are measured in larger units where the pixels are small, and `ui.enlargement` chooses
+how much larger:
+
+| Screen | Measured as | Each unit | |
+|---|---|---|---|
+| 640 × 480 | 640 × 480 | 1 pixel | The original |
+| 720 × 480 | 720 × 480 | 1 pixel | A little wider |
+| 720 × 720 | 720 × 720 | 1 pixel | Taller: 11 rows in a list instead of 7 |
+| 1024 × 768 | 683 × 512 | 1.5 pixels | Its pixels are very small |
+| 1280 × 720 | 853 × 480 | 1.5 pixels | Wider. Also what KNULLI gives us on a television |
+
+It goes up in halves because everything is drawn in squares of two pixels. At 1.5 they are exactly three,
+so the pixel art stays square, and text is set at the larger size rather than stretched. eManuAL does the
+same. A screen smaller than 640 × 480 gets a reduced picture.
+
+It is never measured as less than 640 × 480, so there is always at least that much room. Two things change
+on a taller screen: ROM grows on the overview, in whole steps, and the six slots under him become tiles
+with larger pictures.
+
+| 720 × 720 | 1280 × 720 |
+|---|---|
+| ![The overview on a square screen](screenshots/overview-720x720.png) | ![The overview on a wide screen](screenshots/overview-1280x720.png) |
 
 ## ROM
 

@@ -27,6 +27,10 @@ KB, MB, GB = 1000, 1000 ** 2, 1000 ** 3
 CLUSTER = 128 * 1024                    # what KNULLI's exFAT cards use
 MARKER = ".memromry-demo"
 SCENARIOS = ("dual", "single", "full", "empty", "missing", "blank")
+SCREENS = {                     # the screens we lay things out for, and who has them
+    "640x480": "RG28XX, RG35XX and RG40XX families", "720x480": "RG34XX and RG34XX SP", "720x720": "RG CubeXX",
+    "1024x768": "TrimUI Brick", "1280x720": "TrimUI Smart Pro and Smart Pro S",
+}
 
 FIRST = ("Amber Azure Brass Cobalt Copper Crimson Crystal Ember Gilded Hollow Iron Ivory Jade "
          "Lunar Mystic Neon Obsidian Phantom Pixel Rogue Rusty Scarlet Silent Silver Solar "
@@ -211,6 +215,12 @@ class Builder:
             self.file(f"music/track {track + 1:02}.ogg", rnd.randint(3, 9) * MB)
         self.file("system/logs/es_launch_stdout.log", 240 * KB)
         self.file("system/.local/share/PortMaster/libs/runtime.squashfs", 210 * MB)
+
+
+def screen(size: str) -> tuple[int, int]:
+    """640x480 as two numbers."""
+    wide, tall = size.lower().split("x")
+    return int(wide), int(tall)
 
 
 def build(scenario: str = "dual", where: str | None = None) -> Platform:

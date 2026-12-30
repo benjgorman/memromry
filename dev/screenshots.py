@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only (the author credit must be kept: see NOTICE)
 """Draw every screen without a window and save it as a PNG.
 
-    python dev/screenshots.py [folder]         default: docs/screenshots
+    python dev/screenshots.py [folder] [size]  default: docs/screenshots 640x480
 """
 
 import os
@@ -58,7 +58,7 @@ def main() -> None:
     target.mkdir(parents=True, exist_ok=True)
     pygame.display.init()
     pygame.font.init()
-    window = pygame.display.set_mode((640, 480))
+    window = pygame.display.set_mode(demo.screen(sys.argv[2] if len(sys.argv) > 2 else "640x480"))
 
     def shot(app: App, name: str, *actions: str) -> None:
         for action in actions:
@@ -107,6 +107,12 @@ def main() -> None:
         shot(app, f"state-{scenario}")
         if scenario == "empty":
             shot(app, "state-no-games", SELECT)
+    if window.get_size() == (640, 480):     # and how the overview looks on other handhelds
+        app = open_card("dual")
+        wait(app)
+        for size in list(demo.SCREENS)[1:]:
+            window = pygame.display.set_mode(demo.screen(size))
+            shot(app, f"overview-{size}")
 
 
 if __name__ == "__main__":

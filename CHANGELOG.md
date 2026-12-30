@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Fills the screen of the other handhelds KNULLI supports, instead of leaving black bars: 720 × 480,
+  720 × 720, 1024 × 768 and 1280 × 720. Taller screens show more of each list, and ROM grows. Not yet
+  tried on those handhelds. Nothing moves on a 640 × 480 screen.
+- Sharp on a television, the TrimUI Brick and the TrimUI Smart Pro: text and pixel art are drawn with
+  every pixel the screen has, instead of being enlarged. Not yet seen on a television.
+
 ## 1.0.0 (29 December 2026)
 
 First full release. The same as 1.0.0-rc.3, which was tested as a fresh install on an RG35XX H.

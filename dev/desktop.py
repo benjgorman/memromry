@@ -4,6 +4,7 @@
 
     python dev/desktop.py                      a full card in slot 2
     python dev/desktop.py --scenario empty     see demo.SCENARIOS for the others
+    python dev/desktop.py --size 720x720       the shape of another handheld's screen: see demo.SCREENS
     python dev/desktop.py --root /Volumes/SHARE
 """
 
@@ -25,6 +26,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="memROMry desktop mode")
     parser.add_argument("--scenario", choices=demo.SCENARIOS, default="dual")
     parser.add_argument("--root", help="a real user-data folder, such as a mounted card")
+    parser.add_argument("--size", type=demo.screen, default=(640, 480), metavar="WIDTHxHEIGHT")
     options = parser.parse_args()
     if options.root:
         root = os.path.abspath(options.root)
@@ -32,7 +34,7 @@ def main() -> None:
                            settings="")             # never write to someone's real card from here
     else:
         platform = demo.build(options.scenario)
-    app.run(platform)
+    app.run(platform, size=options.size)
 
 
 if __name__ == "__main__":
