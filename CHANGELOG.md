@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 (30 December 2026)
 
 - Fills the screen of the other handhelds KNULLI supports, instead of leaving black bars: 720 × 480,
   720 × 720, 1024 × 768 and 1280 × 720. Taller screens show more of each list, and ROM grows. Not yet

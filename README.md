@@ -25,6 +25,9 @@ It never changes your games and never goes online.
 3. On the handheld, press **Start**, then **Game settings** and **Update gamelists**.
 4. Open **Tools** and choose **memROMry**. Its box art appears once you have opened it.
 
+It should also run on KNULLI's other handhelds and fill their screens, such as the RG CubeXX, the RG34XX and the
+TrimUI Brick. Nobody has tried it on one yet, so please [say how it goes](https://github.com/benjgorman/memromry/issues).
+
 The buttons are shown on every screen. The [guide](docs/GUIDE.md) explains the numbers, the
 suggestions and how to remove it.
 
