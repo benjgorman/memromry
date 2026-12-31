@@ -18,9 +18,9 @@ def test_release_zip(tmp_path):
     assert path.read_bytes() == package.build(tmp_path).read_bytes()
     with zipfile.ZipFile(path) as archive:
         names = archive.namelist()
-        archive.extractall(tmp_path / "card")
-    assert all(name.startswith(("roms/tools/memROMry", "roms/tools/images/memROMry-")) for name in names)
-    assert [n for n in names if n.endswith(".sh")] == ["roms/tools/memROMry.sh"]
+        archive.extractall(tmp_path / "card/roms/tools")
+    assert all(name.startswith(("memROMry", "images/memROMry-")) for name in names)
+    assert [n for n in names if n.endswith(".sh")] == ["memROMry.sh"]
     assert not any("__pycache__" in n or "/dev/" in n or "/tests/" in n for n in names)
 
     # The unpacked copy must work alone, from its own folder, and leave nothing behind.
@@ -36,7 +36,7 @@ def test_the_licence_and_the_credit_go_everywhere():
     licence, notice = (ROOT / "LICENSE").read_text(), (ROOT / "NOTICE").read_text()
     assert "GNU GENERAL PUBLIC LICENSE" in licence and "Version 3" in licence
     assert f"memROMry by {memromry.__author__}, {memromry.HOME_PAGE}" in notice
-    assert {"roms/tools/memROMry/LICENSE.txt", "roms/tools/memROMry/NOTICE.txt"} <= package.CONTENTS.keys()
+    assert {"memROMry/LICENSE.txt", "memROMry/NOTICE.txt"} <= package.CONTENTS.keys()
     sources = [ROOT / "memROMry.sh", *(path for folder in ("memromry", "dev", "tests")
                                        for path in (ROOT / folder).rglob("*.py"))]
     for path in sources:
@@ -78,4 +78,4 @@ def test_the_launcher_adds_only_missing_pictures(tmp_path, known, sent):
     entry = "http://127.0.0.1:1234/systems/tools/games/0123456789abcdef0123456789abcdef/media/"
     assert [line.split()[-1] for line in asked] == [entry + field for field in sent]
     names = set(re.findall(r"@(\S+)", " ".join(asked)))
-    assert {f"roms/tools/{name}" for name in names} <= package.CONTENTS.keys()
+    assert names <= package.CONTENTS.keys()

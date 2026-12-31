@@ -11,17 +11,17 @@ sys.path.insert(0, str(ROOT))
 
 from memromry import __version__
 
-# Unzipped at the top of the card, everything lands in KNULLI's Tools menu.
+# The zip opens straight to what goes in KNULLI's Tools folder, roms/tools.
 # There must be only one .sh file: every one of them becomes a menu entry.
 CONTENTS = {
-    "roms/tools/memROMry.sh": ROOT / "memROMry.sh",
+    "memROMry.sh": ROOT / "memROMry.sh",
     # For the menu: box art, a screenshot and a logo, because themes differ in which they show.
-    "roms/tools/images/memROMry-thumb.png": ROOT / "images/memROMry-thumb.png",
-    "roms/tools/images/memROMry-image.png": ROOT / "docs/screenshots/overview.png",
-    "roms/tools/images/memROMry-marquee.png": ROOT / "images/memROMry-marquee.png",
-    "roms/tools/memROMry/LICENSE.txt": ROOT / "LICENSE",
-    "roms/tools/memROMry/NOTICE.txt": ROOT / "NOTICE",
-    **{f"roms/tools/memROMry/{path.relative_to(ROOT).as_posix()}": path
+    "images/memROMry-thumb.png": ROOT / "images/memROMry-thumb.png",
+    "images/memROMry-image.png": ROOT / "docs/screenshots/overview.png",
+    "images/memROMry-marquee.png": ROOT / "images/memROMry-marquee.png",
+    "memROMry/LICENSE.txt": ROOT / "LICENSE",
+    "memROMry/NOTICE.txt": ROOT / "NOTICE",
+    **{f"memROMry/{path.relative_to(ROOT).as_posix()}": path
        for path in sorted((ROOT / "memromry").rglob("*"))
        if path.suffix in (".py", ".ttf", ".txt", ".png", ".json")},
 }
